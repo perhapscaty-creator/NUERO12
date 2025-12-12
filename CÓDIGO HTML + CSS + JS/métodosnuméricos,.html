@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Materiales</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-image: url("https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1500&q=80");
+      background-size: cover;
+      background-attachment: fixed;
+      background-position: center;
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      animation: fadeIn 1.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity:0; transform: translateY(15px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+    h1 { 
+      text-align:center; 
+      color:#fff;
+      text-shadow: 2px 2px 4px #000;
+      opacity:0;
+      animation: slideDown 1.4s ease-out forwards;
+      animation-delay: 0.2s;
+    }
+    @keyframes slideDown {
+      from { opacity:0; transform: translateY(-20px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+    .card {
+      background: rgba(255,255,255,0.92);
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 760px;
+      margin: 20px auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+      opacity:0;
+      animation: fadeInUp 1.4s ease-out forwards;
+      animation-delay: 0.4s;
+    }
+    @keyframes fadeInUp {
+      from { opacity:0; transform: translateY(25px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+    label { font-weight:700; display:block; margin-top:10px; }
+    input, select {
+      width:100%;
+      padding:8px;
+      margin-top:5px;
+      border:1px solid #ccc;
+      border-radius:6px;
+      box-sizing:border-box;
+    }
+    .row { display:flex; gap:10px; }
+    .row .col { flex:1 }
+    button {
+      width:100%;
+      padding:12px;
+      margin-top:12px;
+      background:#0078ff;
+      color:white;
+      border:none;
+      font-size:15px;
+      cursor:pointer;
+      border-radius:8px;
+      font-weight: bold;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:10px;
+    }
+    button:hover { background:#005fcc; }
+    .small-btn {
+      width:auto;
+      padding:8px 12px;
+      margin-right:8px;
+      background:#f0ad4e;
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    #resultado {
+      white-space:pre-wrap;
+      background:#eef;
+      padding:15px;
+      border-radius:10px;
+      margin-top:20px;
+      font-family:monospace;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Calculadora de Materiales para Vigas y Columnas</h1>
+
+  <div class="card">
+    <label>Tipo de elemento</label>
+    <select id="tipo">
+      <option value="v">Viga</option>
+      <option value="c">Columna</option>
+    </select>
+
+    <div class="row">
+      <div class="col">
+        <label>Cantidad</label>
+        <input id="cantidad" type="number" min="0" step="1" />
+      </div>
+      <div class="col">
+        <label>Dosificación</label>
+        <select id="dosif">
+          <option value="1">140</option>
+          <option value="2">175</option>
+          <option value="3">210</option>
+          <option value="4">245</option>
+          <option value="5">280</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col"><label>Alto (cm)</label><input id="alto" type="number" /></div>
+      <div class="col"><label>Ancho (cm)</label><input id="ancho" type="number" /></div>
+      <div class="col"><label>Largo (cm)</label><input id="largo" type="number" /></div>
+    </div>
+
+    <h3>Datos del acero</h3>
+
+    <div class="row">
+      <div class="col"><label>N° barras longitudinales</label><input id="n_long" type="number" /></div>
+      <div class="col"><label>Diámetro longitudinal (pulg)</label><input id="d_long" type="number" /></div>
+      <div class="col"><label>Longitud de pata (cm)</label><input id="l_pata" type="number" /></div>
+    </div>
+
+    <div class="row">
+      <div class="col"><label>Cantidad de estribos</label><input id="n_est" type="number" /></div>
+      <div class="col"><label>Diámetro estribo (pulg)</label><input id="d_est" type="number" /></div>
+      <div class="col"><label>Longitud gancho (cm)</label><input id="l_gancho" type="number" /></div>
+    </div>
+
+    <label>Recubrimiento (cm)</label>
+    <input id="recub" type="number" />
+
+    <div style="margin-top:12px; display:flex; gap:8px; align-items:center">
+      <button id="btnCalcular"><i class="fa-solid fa-calculator"></i> Calcular</button>
+      <button class="small-btn" id="ej1">Ejemplo 1</button>
+      <button class="small-btn" id="ej2">Ejemplo 2</button>
+      <button class="small-btn" id="ej3">Ejemplo 3</button>
+    </div>
+
+    <div id="resultado"></div>
+  </div>
+
+<script>
+function safeNumber(v){ const n = Number(v); return Number.isFinite(n) ? n : NaN; }
+
+function calcular(){
+  const cantidad = safeNumber(document.getElementById('cantidad').value);
+  const alto = safeNumber(document.getElementById('alto').value);
+  const ancho = safeNumber(document.getElementById('ancho').value);
+  const largo = safeNumber(document.getElementById('largo').value);
+  const dosif = document.getElementById('dosif').value;
+
+  const n_long = safeNumber(document.getElementById('n_long').value);
+  const d_long = safeNumber(document.getElementById('d_long').value);
+  const l_pata = safeNumber(document.getElementById('l_pata').value);
+  const n_est = safeNumber(document.getElementById('n_est').value);
+  const d_est = safeNumber(document.getElementById('d_est').value);
+  const l_gancho = safeNumber(document.getElementById('l_gancho').value);
+  const recub = safeNumber(document.getElementById('recub').value);
+
+  const resultadoEl = document.getElementById('resultado');
+
+  if ([cantidad,alto,ancho,largo,n_long,d_long,n_est,d_est].some(x=>Number.isNaN(x))){
+    resultadoEl.textContent = 'Complete todos los campos.';
+    return;
+  }
+
+  const dosificaciones = {
+    "1": [7.01,0.51,0.54,0.184],
+    "2": [8.43,0.54,0.55,0.185],
+    "3": [9.73,0.52,0.53,0.186],
+    "4": [11.5,0.50,0.51,0.187],
+    "5": [13.24,0.45,0.51,0.189]
+  };
+
+  const [cem,fino,grueso,agua] = dosificaciones[dosif];
+
+  const vol = cantidad * (alto/100) * (ancho/100) * (largo/100);
+
+  const total_cem = vol * cem;
+  const total_fino = vol * fino;
+  const total_grueso = vol * grueso;
+  const total_agua = vol * agua * 1000;
+
+  const rho = 7850, pi = 3.1416;
+  const dL = d_long * 0.0254;
+  const dE = d_est * 0.0254;
+
+  const vol_long = cantidad * n_long * (pi/4) * (dL**2) * ((largo/100) + 0.02*(l_pata||0));
+  const per_est = 0.02 * ((l_gancho||0) + alto + ancho - 2*(recub||0));
+  const vol_est = cantidad * n_est * (pi/4) * (dE**2) * per_est;
+
+  const acero_long = rho * vol_long;
+  const acero_est = rho * vol_est;
+
+  resultadoEl.textContent =
+`CEMENTO: ${total_cem.toFixed(3)} bolsas
+ARENA: ${total_fino.toFixed(3)} m³
+GRAVA: ${total_grueso.toFixed(3)} m³
+AGUA: ${total_agua.toFixed(3)} L
+VOLUMEN: ${vol.toFixed(4)} m³
+ACERO LONGITUDINAL: ${acero_long.toFixed(3)} kg
+ACERO ESTRIBOS: ${acero_est.toFixed(3)} kg`;
+}
+
+function setExample1(){
+  tipo.value='v'; cantidad.value=2; alto.value=30; ancho.value=20; largo.value=300;
+  dosif.value='3'; n_long.value=4; d_long.value=1; l_pata.value=15;
+  n_est.value=10; d_est.value=0.25; l_gancho.value=10; recub.value=3;
+}
+function setExample2(){
+  tipo.value='c'; cantidad.value=3; alto.value=40; ancho.value=40; largo.value=400;
+  dosif.value='4'; n_long.value=6; d_long.value=1.25; l_pata.value=20;
+  n_est.value=12; d_est.value=0.25; l_gancho.value=12; recub.value=4;
+}
+function setExample3(){
+  tipo.value='v'; cantidad.value=1; alto.value=25; ancho.value=15; largo.value=250;
+  dosif.value='2'; n_long.value=2; d_long.value=0.75; l_pata.value=12;
+  n_est.value=8; d_est.value=0.2; l_gancho.value=8; recub.value=3;
+}
+
+btnCalcular.addEventListener('click', calcular);
+ej1.addEventListener('click', ()=>{ setExample1(); calcular(); });
+ej2.addEventListener('click', ()=>{ setExample2(); calcular(); });
+ej3.addEventListener('click', ()=>{ setExample3(); calcular(); });
+</script>
+
+</body>
+</html>
